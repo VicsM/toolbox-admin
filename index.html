@@ -180,6 +180,26 @@
         .tthint { color: var(--dim); font-size: 11.5px; margin: 7px 0 10px; line-height: 1.6; }
         .ttwrap button { width: 100%; }
 
+        /* ---------- 做题记录 ---------- */
+        .recbar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+            padding: 7px 11px;
+            border: 1px dashed var(--line);
+            border-radius: 9px;
+        }
+        .rectxt { font-size: 12px; color: var(--dim); }
+        .reclink {
+            margin-left: auto;
+            font-size: 12px;
+            color: var(--bad, #e05a5a);
+            cursor: pointer;
+            user-select: none;
+        }
+        .reclink:hover { text-decoration: underline; }
+
         .hint { color: var(--dim); font-size: 12px; margin-top: 8px; }
 
         a { color: var(--accent); }
@@ -487,6 +507,46 @@
             ttBox.appendChild(ttBar);
             ttBox.appendChild(ttWrap);
             el.appendChild(ttBox);
+
+            /* ---------- 做题记录 ---------- */
+            var st = u.stats || null;
+            var recBar = document.createElement('div');
+            recBar.className = 'recbar';
+
+            var recTxt = document.createElement('span');
+            recTxt.className = 'rectxt';
+            if (st && (st.quizAnswered || st.vocabAnswered)) {
+                recTxt.textContent =
+                    '习题 ' + st.quizAnswered + ' 题 · 对 ' + st.quizCorrect +
+                    '（' + st.quizSets + ' 套）· 词汇 ' + st.vocabAnswered + ' 题' +
+                    (st.ts ? ' · 最后 ' + fmtTime(st.ts) : '');
+            } else {
+                recTxt.textContent = '还没有做题记录';
+            }
+            recBar.appendChild(recTxt);
+
+            if (st && (st.quizAnswered || st.vocabAnswered)) {
+                var recClr = document.createElement('span');
+                recClr.className = 'reclink';
+                recClr.textContent = '清零';
+                recClr.onclick = async function () {
+                    if (!confirm('把「' + u.name + '」的做题记录全部清零？\n他自己的手机下次打开前记得先上传，否则会被清掉。')) {
+                        return;
+                    }
+                    recClr.textContent = '清空中…';
+                    try {
+                        await api({ action: 'clearRecords', name: u.name });
+                        flash('已清零：' + u.name, true);
+                        await loadList();
+                    } catch (e) {
+                        flash(e.message, false);
+                        recClr.textContent = '清零';
+                    }
+                };
+                recBar.appendChild(recClr);
+            }
+
+            el.appendChild(recBar);
 
             var btns = document.createElement('div');
             btns.className = 'btns';
