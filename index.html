@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>痴痴言内 · 后台</title>
+    <style>
+        :root {
+            --bg: #0f1115;
+            --panel: #161a21;
+            --panel2: #1c2230;
+            --line: #262d3a;
+            --fg: #e6e9ef;
+            --dim: #8d97a8;
+            --accent: #4f8cff;
+            --ok: #34d399;
+            --warn: #fbbf24;
+            --bad: #f87171;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--fg);
+            font: 14px/1.6 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+            padding: 22px 16px 60px;
+        }
+
+        .wrap { max-width: 960px; margin: 0 auto; }
+
+        h1 {
+            font-size: 19px;
+            font-weight: 600;
+            margin: 0 0 4px;
+            letter-spacing: .5px;
+        }
+
+        .sub { color: var(--dim); font-size: 12.5px; margin-bottom: 18px; }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 14px;
+        }
+
+        .card h2 {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--dim);
+            margin: 0 0 12px;
+            letter-spacing: 1px;
+        }
+
+        label { display: block; font-size: 12px; color: var(--dim); margin-bottom: 5px; }
+
+        input[type=text], input[type=password], select {
+            width: 100%;
+            background: var(--panel2);
+            border: 1px solid var(--line);
+            color: var(--fg);
+            border-radius: 8px;
+            padding: 8px 10px;
+            font: inherit;
+            outline: none;
+        }
+
+        input:focus, select:focus { border-color: var(--accent); }
+
+        .row { display: flex; gap: 10px; flex-wrap: wrap; }
+        .row > * { flex: 1 1 200px; }
+
+        button {
+            background: var(--accent);
+            color: #fff;
+            border: 0;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        button:hover { filter: brightness(1.1); }
+        button:disabled { opacity: .5; cursor: not-allowed; }
+
+        button.ghost { background: transparent; border: 1px solid var(--line); color: var(--dim); }
+        button.ghost:hover { color: var(--fg); border-color: var(--accent); }
+        button.danger { background: transparent; border: 1px solid #4a2a2a; color: var(--bad); }
+        button.danger:hover { background: #2a1a1a; }
+
+        .btns { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+
+        .user {
+            background: var(--panel2);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+        .user-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+        .uname { font-weight: 600; font-size: 15px; }
+        .utime { color: var(--dim); font-size: 11.5px; margin-left: auto; }
+
+        .chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0; }
+
+        .chip {
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            padding: 3px 11px;
+            font-size: 12px;
+            color: var(--dim);
+            cursor: pointer;
+            user-select: none;
+            background: #12161d;
+        }
+
+        .chip.on { color: #0b1220; background: var(--ok); border-color: var(--ok); font-weight: 600; }
+        .chip.lock { opacity: .45; cursor: not-allowed; }
+
+        .msg {
+            font-size: 13px;
+            border-radius: 8px;
+            padding: 9px 12px;
+            margin-bottom: 12px;
+            display: none;
+            white-space: pre-wrap;
+        }
+
+        .msg.show { display: block; }
+        .msg.ok { background: #12251c; border: 1px solid #1f4a37; color: var(--ok); }
+        .msg.err { background: #2a1618; border: 1px solid #4a2226; color: var(--bad); }
+
+        .empty { color: var(--dim); font-size: 13px; padding: 14px; text-align: center; }
+
+        .hint { color: var(--dim); font-size: 12px; margin-top: 8px; }
+
+        a { color: var(--accent); }
+
+        footer {
+            text-align: center;
+            color: #4b5261;
+            font-size: 12px;
+            margin-top: 26px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <h1>痴痴言内 · 后台</h1>
+        <div class="sub">改的是云数据库 members 集合。改完不用重新提交小程序审核，用户下次打开就生效。</div>
+
+        <div id="msg" class="msg"></div>
+
+        <div class="card" id="setup-card">
+            <h2>连接</h2>
+            <div class="row">
+                <div>
+                    <label>云函数 HTTP 地址</label>
+                    <input id="ep" type="text" placeholder="https://xxx.service.tcloudbase.com/admin" autocomplete="off">
+                </div>
+                <div>
+                    <label>口令（存在这个浏览器本地）</label>
+                    <input id="tk" type="password" placeholder="云函数里的 ADMIN_TOKEN" autocomplete="off">
+                </div>
+            </div>
+            <div class="btns">
+                <button id="connect">连接</button>
+                <button id="forget" class="ghost">清除保存</button>
+            </div>
+            <div class="hint">地址和口令只存在这个浏览器的 localStorage，不会上传到任何第三方。换设备或清缓存要重填。</div>
+        </div>
+
+        <div class="card">
+            <h2>加一个人</h2>
+            <div class="row">
+                <div>
+                    <label>用户名（小程序「世侬？」里敲的字）</label>
+                    <input id="new-name" type="text" maxlength="20" placeholder="比如 zhangsan" autocomplete="off">
+                </div>
+                <div>
+                    <label>组别</label>
+                    <select id="new-group">
+                        <option value="member">成员</option>
+                        <option value="admin">管理员</option>
+                        <option value="guest">访客</option>
+                    </select>
+                </div>
+            </div>
+            <div class="btns">
+                <button id="add">添加</button>
+                <button id="reload" class="ghost">刷新名单</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>当前名单 <span id="count" style="color:var(--dim);font-weight:400"></span></h2>
+            <div id="list"><div class="empty">还没连接</div></div>
+        </div>
+
+        <footer>痴痴言内 · 闽ICP备2026051117号</footer>
+    </div>
+
+    <script>
+        var EP_KEY = 'zzyn_admin_ep';
+        var TK_KEY = 'zzyn_admin_tk';
+
+        var FEATURES = [
+            { id: 'today', name: '上课信息' },
+            { id: 'timetable', name: '课程表' },
+            { id: 'material', name: '材料分析' },
+            { id: 'english', name: '学术英语' },
+            { id: 'gallery', name: '实用图册' },
+            { id: 'numana', name: '数值分析', adminOnly: true }
+        ];
+
+        var GROUPS = [
+            { id: 'admin', name: '管理员' },
+            { id: 'member', name: '成员' },
+            { id: 'guest', name: '访客' }
+        ];
+
+        var users = [];
+
+        function $(id) { return document.getElementById(id); }
+
+        function flash(text, ok) {
+            var el = $('msg');
+            el.className = 'msg show ' + (ok ? 'ok' : 'err');
+            el.textContent = text;
+            if (ok) {
+                clearTimeout(flash._t);
+                flash._t = setTimeout(function () { el.className = 'msg'; }, 2600);
+            }
+        }
+
+        function base() { return ($('ep').value || '').trim().replace(/\/+$/, ''); }
+        function token() { return ($('tk').value || '').trim(); }
+
+        async function api(payload) {
+            var url = base();
+            if (!url) { throw new Error('先填云函数 HTTP 地址'); }
+            if (!token()) { throw new Error('先填口令'); }
+            var body = Object.assign({ token: token() }, payload);
+            var res;
+            try {
+                res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+            } catch (e) {
+                throw new Error('请求没发出去：' + e.message + '\n（检查地址是否正确、云函数 HTTP 访问服务是否开了）');
+            }
+            var data;
+            try {
+                data = await res.json();
+            } catch (e) {
+                throw new Error('返回的不是 JSON（HTTP ' + res.status + '），八成地址填错了');
+            }
+            if (!res.ok || data.ok === false) {
+                var msg = data.error || ('HTTP ' + res.status);
+                if (data.hint) { msg += '\n' + data.hint; }
+                throw new Error(msg);
+            }
+            return data;
+        }
+
+        function fmtTime(ms) {
+            if (!ms) { return ''; }
+            var d = new Date(Number(ms));
+            if (isNaN(d.getTime())) { return ''; }
+            var p = function (n) { return n < 10 ? '0' + n : String(n); };
+            return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+        }
+
+        function featuresOf(u) {
+            var f = {};
+            var src = u.features || {};
+            FEATURES.forEach(function (x) {
+                if (x.adminOnly && u.group !== 'admin') {
+                    return;   /* 非管理员不显示「数值分析」 */
+                }
+                f[x.id] = src[x.id] === undefined ? true : !!src[x.id];
+            });
+            return f;
+        }
+
+        function render() {
+            var box = $('list');
+            $('count').textContent = users.length ? '（' + users.length + ' 人）' : '';
+            if (!users.length) {
+                box.innerHTML = '<div class="empty">名单是空的。上面加一个人。</div>';
+                return;
+            }
+            box.innerHTML = '';
+            users.forEach(function (u) {
+                box.appendChild(rowEl(u));
+            });
+        }
+
+        function rowEl(u) {
+            var el = document.createElement('div');
+            el.className = 'user';
+
+            var head = document.createElement('div');
+            head.className = 'user-head';
+
+            var nm = document.createElement('span');
+            nm.className = 'uname';
+            nm.textContent = u.name;
+
+            var sel = document.createElement('select');
+            sel.style.maxWidth = '130px';
+            GROUPS.forEach(function (g) {
+                var o = document.createElement('option');
+                o.value = g.id;
+                o.textContent = g.name;
+                if (g.id === u.group) { o.selected = true; }
+                sel.appendChild(o);
+            });
+
+            /* 改组别时立刻刷新最后一个 chip（数值分析）的可用状态，不用先保存 */
+            sel.onchange = function () {
+                var last = chips.children[chips.children.length - 1];
+                if (!last) { return; }
+                if (sel.value === 'admin') {
+                    last.classList.remove('lock');
+                } else {
+                    last.classList.add('lock');
+                    last.classList.remove('on');
+                }
+            };
+
+            var sw = document.createElement('label');
+            sw.style.cssText = 'display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dim);margin:0;cursor:pointer';
+            var cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.checked = !!(u.store && u.store.timetable);
+            cb.style.width = 'auto';
+            sw.appendChild(cb);
+            sw.appendChild(document.createTextNode('存课表'));
+
+            var tm = document.createElement('span');
+            tm.className = 'utime';
+            tm.textContent = fmtTime(u.updatedAt);
+
+            head.appendChild(nm);
+            head.appendChild(sel);
+            head.appendChild(sw);
+            head.appendChild(tm);
+            el.appendChild(head);
+
+            var chips = document.createElement('div');
+            chips.className = 'chips';
+            var feats = featuresOf(u);
+            FEATURES.forEach(function (f) {
+                if (f.adminOnly && u.group !== 'admin') {
+                    chips.appendChild(chip(f.name, false, true));
+                    return;
+                }
+                var c = chip(f.name, !!feats[f.id], false);
+                c.onclick = function () {
+                    var on = !c.classList.contains('on');
+                    c.classList.toggle('on', on);
+                };
+                chips.appendChild(c);
+            });
+            el.appendChild(chips);
+
+            var note = document.createElement('input');
+            note.type = 'text';
+            note.placeholder = '备注（可不填）';
+            note.value = u.note || '';
+            note.style.marginTop = '8px';
+            el.appendChild(note);
+
+            var btns = document.createElement('div');
+            btns.className = 'btns';
+
+            var save = document.createElement('button');
+            save.textContent = '保存';
+            save.onclick = async function () {
+                var features = {};
+                Array.prototype.forEach.call(chips.children, function (c, i) {
+                    if (c.classList.contains('lock')) { return; }
+                    features[FEATURES[i].id] = c.classList.contains('on');
+                });
+                save.disabled = true;
+                try {
+                    await api({
+                        action: 'save',
+                        user: {
+                            name: u.name,
+                            group: sel.value,
+                            features: features,
+                            store: { timetable: cb.checked },
+                            note: note.value.trim()
+                        }
+                    });
+                    flash('已保存：' + u.name + '（对方下次打开小程序生效）', true);
+                    await loadList();
+                } catch (e) {
+                    flash(e.message, false);
+                }
+                save.disabled = false;
+            };
+
+            var del = document.createElement('button');
+            del.className = 'danger';
+            del.textContent = '删除';
+            del.onclick = async function () {
+                if (!confirm('从名单里删掉「' + u.name + '」？\n对方下次打开小程序就会被踢回 nobody。')) {
+                    return;
+                }
+                del.disabled = true;
+                try {
+                    await api({ action: 'remove', name: u.name });
+                    flash('已删除：' + u.name, true);
+                    await loadList();
+                } catch (e) {
+                    flash(e.message, false);
+                    del.disabled = false;
+                }
+            };
+
+            btns.appendChild(save);
+            btns.appendChild(del);
+            el.appendChild(btns);
+            return el;
+        }
+
+        function chip(text, on, lock) {
+            var c = document.createElement('span');
+            c.className = 'chip' + (on ? ' on' : '') + (lock ? ' lock' : '');
+            c.textContent = text;
+            return c;
+        }
+
+        async function loadList() {
+            var data = await api({ action: 'list' });
+            users = data.list || [];
+            users.sort(function (a, b) {
+                var rank = { admin: 0, member: 1, guest: 2 };
+                var ra = rank[a.group] === undefined ? 9 : rank[a.group];
+                var rb = rank[b.group] === undefined ? 9 : rank[b.group];
+                return (ra - rb) || String(a.name).localeCompare(String(b.name));
+            });
+            render();
+        }
+
+        $('connect').onclick = async function () {
+            try {
+                await loadList();
+                localStorage.setItem(EP_KEY, base());
+                localStorage.setItem(TK_KEY, token());
+                flash('连上了，名单 ' + users.length + ' 人', true);
+            } catch (e) {
+                flash(e.message, false);
+            }
+        };
+
+        $('forget').onclick = function () {
+            localStorage.removeItem(EP_KEY);
+            localStorage.removeItem(TK_KEY);
+            $('ep').value = '';
+            $('tk').value = '';
+            users = [];
+            render();
+            flash('已清除保存的地址和口令', true);
+        };
+
+        $('reload').onclick = async function () {
+            try {
+                await loadList();
+                flash('已刷新', true);
+            } catch (e) {
+                flash(e.message, false);
+            }
+        };
+
+        $('add').onclick = async function () {
+            var name = ($('new-name').value || '').trim();
+            if (!name) { flash('先填用户名', false); return; }
+            var group = $('new-group').value;
+            var features = {};
+            FEATURES.forEach(function (f) {
+                if (f.adminOnly && group !== 'admin') { return; }
+                features[f.id] = true;
+            });
+            try {
+                await api({
+                    action: 'save',
+                    user: {
+                        name: name,
+                        group: group,
+                        features: features,
+                        store: { timetable: group !== 'guest' },
+                        note: ''
+                    }
+                });
+                $('new-name').value = '';
+                flash('已添加：' + name, true);
+                await loadList();
+            } catch (e) {
+                flash(e.message, false);
+            }
+        };
+
+        (function boot() {
+            var ep = localStorage.getItem(EP_KEY);
+            var tk = localStorage.getItem(TK_KEY);
+            if (ep) { $('ep').value = ep; }
+            if (tk) { $('tk').value = tk; }
+            if (ep && tk) {
+                loadList().catch(function (e) { flash(e.message, false); });
+            }
+        })();
+    </script>
+</body>
+
+</html>
